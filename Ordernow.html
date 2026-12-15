@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+     <header>
+      <nav>
+        <h1><img src="./image/logo (2).png" alt="" width="100px" /></h1>
+        <ul>
+          <li>
+            <a href="index.html"><span id="hom_spa">Home</span></a>
+          </li>
+          <li><a href="About.html">About</a></li>
+          <li><a href="Menu.html">Menu</a></li>
+          <li><a href="Ordernow.html">Order Now</a></li>
+          <li><a href="Services.html">Services</a></li>
+          <li><a href="Contact.html">Contact</a></li>
+        </ul>
+        <div id="btn">
+          <button><a href="Ordernow.html">OrderNow</a></button>
+        </div>
+      </nav>
+    </header>
+    <div class="order-page">
+      <div id="Back">
+        <button><a href="Menu.html">Back to Menu</a></button>
+      </div>
+      <div class="order-intro">
+        <h1>Place your order</h1>
+        <p>
+          Pick your dishes, tell us where to bring them, and we will get
+          cooking.
+        </p>
+      </div>
+
+      <div class="order-layout">
+        <div class="order-form-card">
+          <form id="orderForm" onsubmit="sendOrder(event)">
+            <fieldset>
+              <legend>1. Choose your dishes</legend>
+
+              <div class="dish" id="row-chicken">
+                <div>
+                  <div class="dish-name">Grilled Chicken</div>
+                  <div class="dish-price">le 200</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" onclick="changeAmount('chicken', -1)">
+                    &minus;
+                  </button>
+                  <output id="amount-chicken">0</output>
+                  <button type="button" onclick="changeAmount('chicken', 1)">
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="dish" id="row-burger">
+                <div>
+                  <div class="dish-name">Beef Burger</div>
+                  <div class="dish-price">le 120</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" onclick="changeAmount('burger', -1)">
+                    &minus;
+                  </button>
+                  <output id="amount-burger">0</output>
+                  <button type="button" onclick="changeAmount('burger', 1)">
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="dish" id="row-rice">
+                <div>
+                  <div class="dish-name">Fried Rice</div>
+                  <div class="dish-price">le 150</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" onclick="changeAmount('rice', -1)">
+                    &minus;
+                  </button>
+                  <output id="amount-rice">0</output>
+                  <button type="button" onclick="changeAmount('rice', 1)">
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div class="dish" id="row-pizza">
+                <div>
+                  <div class="dish-name">Chicken Pizza</div>
+                  <div class="dish-price">le 250</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" onclick="changeAmount('pizza', -1)">
+                    &minus;
+                  </button>
+                  <output id="amount-pizza">0</output>
+                  <button type="button" onclick="changeAmount('pizza', 1)">
+                    +
+                  </button>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>2. Your details</legend>
+
+              <div class="field">
+                <label class="lbl" for="name">Full name</label>
+                <input type="text" id="name" />
+              </div>
+
+              <div class="field">
+                <label class="lbl" for="phone">Phone number</label>
+                <input type="tel" id="phone" />
+              </div>
+
+              <div class="field">
+                <span class="lbl">How do you want to get it?</span>
+                <div class="choices">
+                  <label class="choice">
+                    <input
+                      type="radio"
+                      name="type"
+                      value="Delivery"
+                      checked
+                      onchange="toggleAddress()"
+                    />
+                    <span>Delivery</span>
+                  </label>
+                  <label class="choice">
+                    <input
+                      type="radio"
+                      name="type"
+                      value="Pickup"
+                      onchange="toggleAddress()"
+                    />
+                    <span>Pickup</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field" id="addressField">
+                <label class="lbl" for="address">Delivery address</label>
+                <textarea id="address"></textarea>
+              </div>
+
+              <div class="field">
+                <label class="lbl" for="notes"
+                  >Notes for the kitchen (optional)</label
+                >
+                <textarea
+                  id="notes"
+                  placeholder="No onions, extra sauce, ring the bell..."
+                ></textarea>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="order-btn-main">Confirm order</button>
+          </form>
+        </div>
+
+        <div class="order-summary">
+          <h2>Your order</h2>
+          <ul id="summaryList">
+            <li class="empty">Nothing added yet.</li>
+          </ul>
+          <div class="total">
+            <span>Total</span><span id="total">le 0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Restaurant WhatsApp number: country code first, no + and no spaces
+      const WHATSAPP_NUMBER = "23234373836";
+
+      // Names and prices of the dishes
+      const names = {
+        chicken: "Grilled Chicken",
+        burger: "Beef Burger",
+        rice: "Fried Rice",
+        pizza: "Chicken Pizza",
+      };
+
+      const prices = {
+        chicken: 200,
+        burger: 120,
+        rice: 150,
+        pizza: 250,
+      };
+
+      // How many of each dish the customer chose
+      const amounts = {
+        chicken: 0,
+        burger: 0,
+        rice: 0,
+        pizza: 0,
+      };
+
+      // Runs when the + or - button is pressed
+      function changeAmount(dish, step) {
+        amounts[dish] = amounts[dish] + step;
+
+        if (amounts[dish] < 0) {
+          amounts[dish] = 0;
+        }
+        if (amounts[dish] > 20) {
+          amounts[dish] = 20;
+        }
+
+        updateSummary();
+      }
+
+      // Shows the numbers and the total
+      function updateSummary() {
+        let total = 0;
+        let listHtml = "";
+
+        for (let dish in amounts) {
+          document.getElementById("amount-" + dish).textContent = amounts[dish];
+
+          const row = document.getElementById("row-" + dish);
+          if (amounts[dish] > 0) {
+            row.classList.add("active");
+          } else {
+            row.classList.remove("active");
+          }
+
+          if (amounts[dish] > 0) {
+            const lineTotal = amounts[dish] * prices[dish];
+            total = total + lineTotal;
+            listHtml =
+              listHtml +
+              "<li><span>" +
+              amounts[dish] +
+              " × " +
+              names[dish] +
+              "</span><span>le " +
+              lineTotal +
+              "</span></li>";
+          }
+        }
+
+        if (listHtml === "") {
+          listHtml = '<li class="empty">Nothing added yet.</li>';
+        }
+
+        document.getElementById("summaryList").innerHTML = listHtml;
+        document.getElementById("total").textContent = "le " + total;
+      }
+
+      // Hides the address box when Pickup is chosen
+      function toggleAddress() {
+        const type = document.querySelector('input[name="type"]:checked').value;
+        const box = document.getElementById("addressField");
+
+        if (type === "Pickup") {
+          box.style.display = "none";
+        } else {
+          box.style.display = "block";
+        }
+      }
+
+      // Runs when Confirm order is pressed
+      function sendOrder(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("name").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const address = document.getElementById("address").value.trim();
+        const notes = document.getElementById("notes").value.trim();
+        const type = document.querySelector('input[name="type"]:checked').value;
+
+        let total = 0;
+        let dishLines = "";
+        for (let dish in amounts) {
+          if (amounts[dish] > 0) {
+            total = total + amounts[dish] * prices[dish];
+            dishLines =
+              dishLines + "- " + amounts[dish] + " x " + names[dish] + "\n";
+          }
+        }
+
+        if (total === 0) {
+          alert("Please add at least one dish.");
+          return;
+        }
+        if (name === "" || phone === "") {
+          alert("Please enter your name and phone number.");
+          return;
+        }
+        if (type === "Delivery" && address === "") {
+          alert("Please enter your delivery address.");
+          return;
+        }
+
+        let message = "New order from Tee's Bite website\n\n";
+        message = message + dishLines + "\n";
+        message = message + "Total: le " + total + "\n";
+        message = message + "Name: " + name + "\n";
+        message = message + "Phone: " + phone + "\n";
+        message = message + "Type: " + type + "\n";
+        if (type === "Delivery") {
+          message = message + "Address: " + address + "\n";
+        }
+        if (notes !== "") {
+          message = message + "Notes: " + notes + "\n";
+        }
+
+        window.open(
+          "https://wa.me/" +
+            WHATSAPP_NUMBER +
+            "?text=" +
+            encodeURIComponent(message),
+          "_blank",
+        );
+      }
+    </script>
+
+    <!-- footer -->
+    <footer>
+      <section class="footer">
+        <div id="footer1">
+          <h1><img src="./image/logo (2).png" alt="" width="100px" /></h1>
+          <p>
+            Enjoy delicious meals, <br />
+            made with love and <br />
+            serverd with care <br />
+          </p>
+        </div>
+        <div id="links">
+          <h3>Quick Links</h3>
+          <p>Home</p>
+          <p>About</p>
+          <p>Menu</p>
+          <p>Services</p>
+          <p>Contact</p>
+        </div>
+        <div id="contact_info">
+          <h3>Contact info</h3>
+          <div id="icons">
+            <img src="./image/callicon.png" alt="" />
+            <p>+232111111</p>
+          </div>
+          <div id="icons">
+            <img src="./image/email icon.png" alt="" />
+            <p>info@tee'sbite.sl</p>
+          </div>
+          <div id="icons">
+            <img src="./image/location icon.png" alt="" />
+            <p>
+              68 Ocean Avenue, <br />
+              freetown,sierraleone
+            </p>
+          </div>
+        </div>
+        <div id="opening_ours">
+          <h3>Opening Hours</h3>
+          <div id="icons">
+            <img src="image/clockicon.png" alt="" />
+            <p>
+              Mon-Sun: <br />
+              9:00AM_11:00pm
+            </p>
+          </div>
+          <div id="follow">
+            <button>Follow Us</button>
+          </div>
+        </div>
+      </section>
+      <div class="allright">
+        <div id="all">
+          <p>
+            @2026 Tee's Bite Resturant.All Right Reserved.
+            <span>|</span> Designed with for food lovers
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
